@@ -1,76 +1,40 @@
-# Bitcoin Transaction over Mesh Network
+# Transaction Bitcoin via un réseau mesh
 
-## Overview
+**📖 Le tutoriel complet, pas à pas : [profedustream.com/reseau-mesh](https://profedustream.com/reseau-mesh/)**
+**🎬 La conférence en vidéo : [Les réseaux mesh pour Bitcoin (B on Lille)](https://youtu.be/G5K_4mL__Y4?t=630)**
 
-In an ideal world, a mesh network could send messages containing thousands of bytes. However, that's not the case, meaning a signed Bitcoin transaction can't be sent in a single package over a mesh network.
-
-That's why, in this project, the sender splits the raw transaction into *x* parts and sends each part to the mesh network.
-
-The receiver collects each part of the raw transaction and assembles them (even if they are not received in the same packet). Then it displays the raw transaction.
-
-A checksum is used to verify whether the raw transaction is complete.
-
-Finally, the raw transaction is broadcast to the Bitcoin Network, either with a Bitcoin wallet (like **Sparrow**) or with an API call to **mempool.space**.
+> 🇬🇧 *Send a signed Bitcoin transaction without Internet, over a LoRa / Meshtastic mesh network. The sender splits the raw transaction into small chunks, the receiver reassembles and verifies it, then broadcasts it to the Bitcoin network. Full step-by-step guide (in French): [profedustream.com/reseau-mesh](https://profedustream.com/reseau-mesh/).*
 
 ---
 
-## How to setup your mesh node
+## Ce qui a été réalisé
 
-The documentation and firmware are available here: https://gaulix.fr/gaulix-pour-les-noobs/
+Le 27 septembre 2025, pendant la conférence « Les réseaux mesh pour Bitcoin » du **B on Lille**, une transaction Bitcoin signée a été envoyée depuis la Belgique et reçue en France, **en direct et sans Internet**, par ondes radio. Une première lors d'une conférence Bitcoin. Une fois reçue, il ne restait plus qu'à la diffuser sur le réseau.
 
-They are based on the open-source Meshtastic firmware: https://github.com/meshtastic/firmware?tab=readme-ov-file
-
----
-
-## The "B on Lille" conference
-
-### Overview
-
-The "B on Lille" is a Bitcoin conference taking place on September 26th, 27th, and 28th, organized by the Bitcoin Lille nonprofit association. More details are available on our website: https://bitcoinlille.fr/b-on-lille/
-
-### The Mission
-
-#### September 19th–22nd
-A Bitcoin Lille member will receive two mesh antennas.
-
-#### September 23rd
-Four Bitcoin Lille members will work together to deploy both antennas in Belgium and test the mesh network.
-
-To do so:
-- One bitcoiner will remain in Bailleul.
-
-The other three will travel together and:
-- One bitcoiner will deploy the first antenna at point A in Belgium. He will bring a computer, a LoRa device, and remain available by call throughout the mission.
-- One bitcoiner will deploy the second antenna at point B in Belgium. He will also bring a computer, a LoRa device, and remain available by call.
-- One bitcoiner will travel to Brussels with a computer and a LoRa device, staying available by call during the mission.
-
-The second antenna (point B) should ideally cover at least half of Brussels.
-The bitcoiner in Brussels will then broadcast a message - "Hi guys! I'm in Brussels and I'm reaching out to you, Bitcoin Lille!" - over the Gaulix Network using the Sender-code-with-Jupyter script. (The higher the broadcasting position, the better the coverage.)
-
-Meanwhile, the bitcoiner in Bailleul will listen to the network using Receiver-code-with-Jupyter. If the message is successfully received, the mission is considered a success.
-
-#### September 27th (1:30 PM – 3:00 PM GMT+1)
-We need a Brussels-based bitcoiner to be available on Telegram with the "B on Lille" organizers. He will need a computer, a LoRa device, and must remain available by call during the session.
-
-At 1:30 PM, before the conference, a "send & receive" test will be conducted to confirm that everything works properly.
-
-During the conference (around 2:30 PM), when prompted by the organizer, the Brussels bitcoiner will broadcast the message: "Hi guys! I'm in Brussels and I'm reaching out to you, Bitcoin Lille!"
-Simultaneously, the speaker in Lille will listen to the network using Receiver-code-with-Jupyter.
-
-Once received, the organizer will ask the Brussels bitcoiner to broadcast a signed Bitcoin transaction from Brussels, which the speaker will also receive.
-
-After confirming reception, the speaker will connect his computer to the internet and broadcast the transaction manually via the mempool.space API.
-
-This will demonstrate that a Bitcoin transaction can be transmitted from one country to another (Belgium → France) via a mesh network — without using the internet.
-This proves that, even if Belgium were cut off from the internet, Belgian bitcoiners could still send Bitcoin transactions through a mesh network to French bitcoiners, who could then broadcast them.
-
-#### Resilience.
+- Le matériel : de **petits appareils LoRa** (cartes Heltec V3), une vingtaine d'euros chacun.
+- Le chemin : **trois appareils relais** entre l'émetteur et le récepteur.
+- Le terrain : un relief **plutôt vallonné**, peu favorable aux ondes radio.
 
 ---
 
-## Python Requirements
+## Les deux programmes
 
-> Tested with Anaconda / Jupyter Notebook
+Un réseau mesh ne transporte que de très petits messages (moins d'une centaine de caractères). Or, une transaction Bitcoin signée est bien plus longue : il faut donc la découper, l'envoyer morceau par morceau, puis la reconstituer à l'arrivée.
+
+- **Script n°1 – `Gaulix B.ipynb`, l'émetteur** – pour la personne qui **n'a pas accès à Internet** (coupure du réseau, zone blanche, catastrophe naturelle, censure…). Elle signe sa transaction hors ligne (par exemple avec Sparrow), la colle dans le script, qui la découpe en morceaux de 70 caractères et les envoie sur le réseau Meshtastic.
+- **Script n°2 – `Gaulix A.ipynb`, le récepteur** – pour la personne qui **a accès à Internet**, ou l'aura plus tard. Le programme écoute le réseau, rassemble les morceaux (même reçus dans le désordre ou en double), vérifie grâce à une empreinte SHA-256 que la transaction est complète et intacte, puis l'affiche, prête à être diffusée.
+
+Entre les deux, des relais Meshtastic transmettent les messages de proche en proche, ce qui permet de franchir des distances bien plus grandes que la portée d'un seul appareil.
+
+👉 Chaque bloc de code est expliqué ligne par ligne sur **[profedustream.com/reseau-mesh](https://profedustream.com/reseau-mesh/)**.
+
+---
+
+## Démarrage rapide
+
+1. **Matériel** : deux appareils LoRa, flashés avec le firmware Gaulix (basé sur [Meshtastic](https://github.com/meshtastic/firmware)). Tutoriel : [Gaulix pour les noobs](https://gaulix.fr/gaulix-pour-les-noobs/).
+2. **Logiciel** : [Anaconda](https://www.anaconda.com/download), puis Jupyter Notebook.
+3. **Bibliothèques** (une seule fois) :
 
 ```bash
 !pip install ipywidgets
@@ -78,9 +42,11 @@ This proves that, even if Belgium were cut off from the internet, Belgian bitcoi
 !pip install meshtastic
 ```
 
+4. Ouvrez `Gaulix B.ipynb` (émetteur) ou `Gaulix A.ipynb` (récepteur), remplacez le port USB (`COM9`…) par celui de votre appareil, puis exécutez les cellules dans l'ordre.
+
 ---
 
-## Sender Output Example
+## Exemple : sortie de l'émetteur
 
 ```
 📨 Sent: BTC 382 fe75ebe 1/6 02000000000101fd2bcef118caa1f19079ce8bdf3cbc234cd05e384db07120e6f04324
@@ -93,9 +59,9 @@ This proves that, even if Belgium were cut off from the internet, Belgian bitcoi
 ✅ Every part has been sent
 ```
 
----
+Chaque message : `BTC` · longueur totale · empreinte · numéro du morceau / nombre de morceaux · morceau.
 
-## Receiver Output Example
+## Exemple : sortie du récepteur
 
 ```
 📡 Listening on COM (115200)
@@ -112,30 +78,31 @@ Message found: checksum fe75ebe - part 6/6
 
 ---
 
-## Broadcasting the Transaction to the Bitcoin Network
+## Diffuser la transaction
 
-You can use **mempool.space** or **Blockstream API** to broadcast your signed transaction.
-
-### Example with Python
+Dès qu'un accès à Internet est disponible : avec un portefeuille comme **Sparrow**, ou avec l'API de **mempool.space**.
 
 ```python
 import requests
 
-# Your signed transaction (raw hex)
-raw_hex = "02000000000101fd2bcef118caa1f19079ce8bdf3cbc234cd05e384db07120e6f043248ce502ff0000000000fdffffff019185010000000000160014c0ecfb7c6ddf8882754b023d59771ac05949157b0247304402207a2da7a66eec50f02a32e98ca60d6d4985e48d884143b9744668072c331f8eb902205210183b15139213a4354d28aa7e9d83b514ce2ff332cbea8df492911278e943012102b401438d5800f1aafd846195a830d73a32bb856cefbac5b6d5ce16ddf5bc9a40d1a14600"
+raw_hex = "02000000000101…"   # votre transaction signée (hexadécimal)
 
-# Endpoint for mempool.space Testnet
+# Réseau de test ; pour le réseau principal : https://mempool.space/api/tx
 url = "https://mempool.space/testnet/api/tx"
 
-# Broadcast
 resp = requests.post(url, data=raw_hex, timeout=20)
-
 if resp.status_code == 200:
-    print("Transaction broadcasted")
-
-
-
     print("TXID:", resp.text.strip())
 else:
-    print("Error:", resp.status_code, resp.text)
+    print("Erreur:", resp.status_code, resp.text)
 ```
+
+---
+
+## Pourquoi
+
+Le but n'est pas de remplacer Internet, mais de montrer qu'**une transaction Bitcoin peut passer d'un pays à l'autre sans lui** : si une région était coupée du monde, ses habitants pourraient toujours transmettre leurs transactions à quelqu'un, quelques kilomètres plus loin, capable de les diffuser.
+
+**Résilience.**
+
+Merci à Nicolas Jaume, Synthex, Bitcoinizam, Plan B Network, au réseau Gaulix et à l'association Bitcoin Lille.
